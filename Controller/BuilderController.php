@@ -17,13 +17,13 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * @Route("/admin/builder", name="templates_builder_")
- */
+#[Route(path: '/admin/builder', name: 'templates_builder_')]
 class BuilderController extends AbstractController
 {
+	use \Akyos\CoreBundle\Controller\DoctrineHelperTrait;
+
     private $request;
 
     public function __construct(RequestStack $request)
@@ -32,11 +32,11 @@ class BuilderController extends AbstractController
     }
 
     /**
-     * @Route("/{id}", name="delete", methods={"DELETE"})
      * @param Request $request
      * @param ComponentTemplate $componentTemplate
      * @return Response
      */
+    #[Route(path: '/{id}', name: 'delete', methods: ['DELETE'])]
     public function delete(Request $request, ComponentTemplate $componentTemplate): Response
     {
         if ($this->isCsrfTokenValid('delete'.$componentTemplate->getId(), $request->request->get('_token'))) {
@@ -49,13 +49,13 @@ class BuilderController extends AbstractController
     }
 
     /**
-     * @Route("/save/instance", methods={"POST"}, options={"expose"=true})
      * @param Request $request
      * @param ComponentTemplateRepository $componentTemplateRepository
      * @param ComponentRepository $componentRepository
      *
      * @return JsonResponse
      */
+    #[Route(path: '/save/instance', methods: ['POST'], options: ['expose' => true])]
     public function saveInstances(Request $request, ComponentTemplateRepository $componentTemplateRepository, ComponentRepository $componentRepository): JsonResponse
     {
         $em = $this->getDoctrine()->getManager();
@@ -100,13 +100,13 @@ class BuilderController extends AbstractController
     }
 
     /**
-     * @Route("/reset/temp/component/{type}/{typeId}/{redirect}", name="reset_temp_component")
      * @param $type
      * @param $typeId
      *
      * @param $redirect
      * @return Response
      */
+    #[Route(path: '/reset/temp/component/{type}/{typeId}/{redirect}', name: 'reset_temp_component', requirements: ['redirect' => '.+'])]
     public function resetTemp($type, $typeId, $redirect):Response
     {
         $tempComponents = $this->getDoctrine()->getRepository(Component::class)->findBy(['type' => urldecode($type), 'typeId' => $typeId, 'isTemp' => true]);

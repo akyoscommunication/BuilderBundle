@@ -8,21 +8,22 @@ use Akyos\BuilderBundle\Repository\BuilderOptionsRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * @Route("/admin/builder/options", name="builder_options")
  * @isGranted("options-du-builder")
  */
+#[Route(path: '/admin/builder/options', name: 'builder_options')]
 class BuilderOptionsController extends AbstractController
 {
+	use \Akyos\CoreBundle\Controller\DoctrineHelperTrait;
+
     /**
-     * @Route("/", name="", methods={"GET", "POST"})
      * @param BuilderOptionsRepository $builderOptionsRepository
      * @param Request $request
      * @return Response
      */
+    #[Route(path: '/', name: '', methods: ['GET', 'POST'])]
     public function index(BuilderOptionsRepository $builderOptionsRepository, Request $request): Response
     {
         $builderOptions = $builderOptionsRepository->findAll();

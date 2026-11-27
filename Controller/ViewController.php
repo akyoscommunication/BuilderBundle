@@ -15,17 +15,18 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * @Route("/admin/builder", name="back_builder_", methods={"GET","POST"})
  * Class ViewController
  * @package Akyos\BuilderBundle\Controller
  */
+#[Route(path: '/admin/builder', name: 'back_builder_', methods: ['GET', 'POST'])]
 class ViewController extends AbstractController
 {
+	use \Akyos\CoreBundle\Controller\DoctrineHelperTrait;
+
     /**
-     * @Route("/view_edit/{type}/{typeId}/{redirect}", name="view_edit", methods={"GET","POST"})
      * @param $type
      * @param $typeId
      * @param $redirect
@@ -37,6 +38,7 @@ class ViewController extends AbstractController
      * @param ContainerInterface $container
      * @return Response
      */
+    #[Route(path: '/view_edit/{type}/{typeId}/{redirect}', name: 'view_edit', methods: ['GET', 'POST'], requirements: ['redirect' => '.+'])]
     public function view($type, $typeId, $redirect, ComponentRepository $componentRepository, Request $request, Filesystem $filesystem, KernelInterface $kernel, CoreService $coreService, ContainerInterface $container): Response
     {
         $type = urldecode($type);
@@ -70,8 +72,8 @@ class ViewController extends AbstractController
         if ($type === Page::class) {
             $view = $el->getTemplate() ? '/page/'.$el->getTemplate().'.html.twig' : '@AkyosCore/front/content.html.twig';
         } else {
-            $view = $filesystem->exists($kernel->getProjectDir()."/templates/${entity}/single.html.twig")
-                ? "/${entity}/single.html.twig"
+            $view = $filesystem->exists($kernel->getProjectDir()."/templates/{$entity}/single.html.twig")
+                ? "/{$entity}/single.html.twig"
                 : '@AkyosCore/front/single.html.twig';
         }
 

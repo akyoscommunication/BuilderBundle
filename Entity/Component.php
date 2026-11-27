@@ -10,102 +10,64 @@ use Gedmo\Mapping\Annotation as Gedmo;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
 use Gedmo\Translatable\Translatable;
 
-/**
- * @ORM\Entity(repositoryClass="Akyos\BuilderBundle\Repository\ComponentRepository")
- */
+#[ORM\Entity(repositoryClass: \Akyos\BuilderBundle\Repository\ComponentRepository::class)]
 class Component implements Translatable
 {
     use TimestampableEntity;
 
-    /**
-     * @ORM\Id()
-     * @ORM\GeneratedValue()
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
     private $id;
 
-    /**
-     * @ORM\Column(type="string", length=255, nullable=true)
-     */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $customId;
 
-    /**
-     * @ORM\Column(type="string", length=255, nullable=true)
-     */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $customClasses;
 
-    /**
-     * @ORM\Column(type="string", length=255)
-     */
+    #[ORM\Column(type: 'string', length: 255)]
     private $type;
 
-    /**
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Column(type: 'integer')]
     private $typeId;
 
-    /**
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Column(type: 'integer')]
     private $position;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
+    #[ORM\Column(type: 'boolean')]
     private $visibilityXS;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
+    #[ORM\Column(type: 'boolean')]
     private $visibilityS;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
+    #[ORM\Column(type: 'boolean')]
     private $visibilityM;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
+    #[ORM\Column(type: 'boolean')]
     private $visibilityL;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
+    #[ORM\Column(type: 'boolean')]
     private $visibilityXL;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Akyos\BuilderBundle\Entity\ComponentValue", mappedBy="component", orphanRemoval=true, cascade={"persist"})
-     */
+    #[ORM\OneToMany(targetEntity: \Akyos\BuilderBundle\Entity\ComponentValue::class, mappedBy: 'component', orphanRemoval: true, cascade: ['persist'])]
     private $componentValues;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Akyos\BuilderBundle\Entity\ComponentTemplate")
-     * @ORM\JoinColumn(nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: \Akyos\BuilderBundle\Entity\ComponentTemplate::class)]
+    #[ORM\JoinColumn(nullable: false)]
     private $componentTemplate;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Akyos\BuilderBundle\Entity\Component", inversedBy="childComponents")
-     */
+    #[ORM\ManyToOne(targetEntity: \Akyos\BuilderBundle\Entity\Component::class, inversedBy: 'childComponents')]
     private $parentComponent;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Akyos\BuilderBundle\Entity\Component", mappedBy="parentComponent", cascade={"remove"})
-     * @OrderBy({"position" = "ASC"})
-     */
+    #[ORM\OneToMany(targetEntity: \Akyos\BuilderBundle\Entity\Component::class, mappedBy: 'parentComponent', cascade: ['remove'])]
+    #[OrderBy(['position' => 'ASC'])]
     private $childComponents;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
+    #[ORM\Column(type: 'boolean')]
     private $isTemp;
 
-    /**
-     * @Gedmo\Locale
-     * Used locale to override Translation listener`s locale
-     * this is not a mapped field of entity metadata, just a simple property
-     */
+    #[Gedmo\Locale]
     private $locale;
 
     public function __construct()

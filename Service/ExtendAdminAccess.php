@@ -4,7 +4,6 @@ namespace Akyos\BuilderBundle\Service;
 use Akyos\CoreBundle\Entity\AdminAccess;
 use Akyos\CoreBundle\Repository\AdminAccessRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Entity;
 use Symfony\Component\HttpFoundation\Response;
 
 class ExtendAdminAccess

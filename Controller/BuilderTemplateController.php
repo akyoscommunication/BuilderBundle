@@ -17,23 +17,24 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Symfony\Component\Routing\Annotation\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * @Route("/admin/builder/templates", name="builder_template_")
  * @isGranted("modeles-du-builder")
  */
+#[Route(path: '/admin/builder/templates', name: 'builder_template_')]
 class BuilderTemplateController extends AbstractController
 {
+	use \Akyos\CoreBundle\Controller\DoctrineHelperTrait;
+
     /**
-     * @Route("/", name="index", methods={"GET"})
      * @param BuilderTemplateRepository $builderTemplateRepository
      * @param PaginatorInterface $paginator
      * @param Request $request
      *
      * @return Response
      */
+    #[Route(path: '/', name: 'index', methods: ['GET'])]
     public function index(BuilderTemplateRepository $builderTemplateRepository, PaginatorInterface $paginator, Request $request): Response
     {
         $query = $builderTemplateRepository->createQueryBuilder('a');
@@ -58,13 +59,13 @@ class BuilderTemplateController extends AbstractController
     }
 
     /**
-     * @Route("/new", name="new", methods={"GET","POST"})
      * @param Request $request
      * @param KernelInterface $kernel
      *
      * @return Response
      * @throws Exception
      */
+    #[Route(path: '/new', name: 'new', methods: ['GET', 'POST'])]
     public function new(Request $request, KernelInterface $kernel): Response
     {
         $entityManager = $this->getDoctrine()->getManager();
@@ -77,13 +78,13 @@ class BuilderTemplateController extends AbstractController
     }
 
     /**
-     * @Route("/{id}/edit", name="edit", methods={"GET","POST"})
      * @param Request $request
      * @param BuilderTemplate $builderTemplate
      * @param BuilderHandler $builderHandler
      * @param ContainerInterface $container
      * @return Response
      */
+    #[Route(path: '/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, BuilderTemplate $builderTemplate, BuilderHandler $builderHandler, ContainerInterface $container): Response
     {
         $form = $this->createForm(BuilderTemplateType::class, $builderTemplate);
@@ -101,7 +102,6 @@ class BuilderTemplateController extends AbstractController
     }
 
     /**
-     * @Route("/{id}", name="delete", methods={"DELETE"})
      * @param Request $request
      * @param BuilderTemplate $builderTemplate
      * @param CoreService $coreService
@@ -109,6 +109,7 @@ class BuilderTemplateController extends AbstractController
      *
      * @return Response
      */
+    #[Route(path: '/{id}', name: 'delete', methods: ['DELETE'])]
     public function delete(Request $request, BuilderTemplate $builderTemplate, CoreService $coreService, ContainerInterface $container): Response
     {
         $entity = 'BuilderTemplate';

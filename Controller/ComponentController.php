@@ -14,19 +14,19 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * @Route("admin/builder/component", name="component_")
- */
+#[Route(path: 'admin/builder/component', name: 'component_')]
 class ComponentController extends AbstractController
 {
+	use \Akyos\CoreBundle\Controller\DoctrineHelperTrait;
+
     /**
-     * @Route("/new", name="component_new", methods={"GET","POST"})
      * @param Request $request
      *
      * @return Response
      */
+    #[Route(path: '/new', name: 'component_new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
         $component = new Component();
@@ -48,13 +48,13 @@ class ComponentController extends AbstractController
     }
 
     /**
-     * @Route("/{id}/edit", name="edit", methods={"GET","POST"})
      * @param Request $request
      * @param Component $component
      * @param ComponentFieldRepository $componentFieldRepository
      * @param BuilderExtension $builderExtension
      * @return Response
      */
+    #[Route(path: '/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Component $component, ComponentFieldRepository $componentFieldRepository, BuilderExtension $builderExtension): Response
     {
         $type = $request->get('type');
@@ -84,13 +84,13 @@ class ComponentController extends AbstractController
     }
 
     /**
-     * @Route("/change-component-position", methods={"POST"})
      * @param Request $request
      *
      * @param ComponentRepository $componentRepository
      *
      * @return JsonResponse
      */
+    #[Route(path: '/change-component-position', methods: ['POST'])]
     public function changeComponentPosition(Request $request, ComponentRepository $componentRepository): JsonResponse
     {
         $component = $componentRepository->find($request->get('component'));
@@ -193,7 +193,6 @@ class ComponentController extends AbstractController
     }
 
     /**
-     * @Route("/edit/col", methods={"POST"}, options={"expose"=true})
      * @param Request $request
      *
      * @param ComponentRepository $componentRepository
@@ -201,6 +200,7 @@ class ComponentController extends AbstractController
      *
      * @return JsonResponse
      */
+    #[Route(path: '/edit/col', methods: ['POST'], options: ['expose' => true])]
     public function changeComponentCol(Request $request, ComponentRepository $componentRepository, ComponentValueRepository $componentValueRepository): JsonResponse
     {
         $em = $this->getDoctrine()->getManager();
@@ -216,9 +216,7 @@ class ComponentController extends AbstractController
         return new JsonResponse('valid');
     }
 
-    /**
-     * @Route("/{id}", name="delete", methods={"POST"})
-     */
+    #[Route(path: '/{id}', name: 'delete', methods: ['POST'])]
     public function delete(Request $request, Component $component, ComponentRepository $componentRepository): Response
     {
 //        if ($this->isCsrfTokenValid('delete'.$component->getId(), $request->request->get('_token'))) {

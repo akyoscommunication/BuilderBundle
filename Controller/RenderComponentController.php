@@ -5,27 +5,38 @@ namespace Akyos\BuilderBundle\Controller;
 use Akyos\BuilderBundle\Entity\Component;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Container\ContainerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\ControllerTrait;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Twig\Environment;
 
 
 class RenderComponentController
 {
-    use ControllerTrait;
-
     private $appKernel;
     private $em;
     private $request;
     protected $container;
+    private $twig;
 
-    public function __construct(KernelInterface $appKernel, EntityManagerInterface $entityManager, ContainerInterface $container, RequestStack $request)
+    public function __construct(KernelInterface $appKernel, EntityManagerInterface $entityManager, ContainerInterface $container, RequestStack $request, Environment $twig)
     {
         $this->appKernel = $appKernel;
         $this->container = $container;
         $this->request = $request;
         $this->em = $entityManager;
+        $this->twig = $twig;
+    }
+
+    private function renderView(string $view, array $parameters = []): string
+    {
+        return $this->twig->render($view, $parameters);
+    }
+
+    private function createNotFoundException(string $message): NotFoundHttpException
+    {
+        return new NotFoundHttpException($message);
     }
 
     public function renderComponent(Component $component, $edit = false, $type = null, $typeId = null)
@@ -96,16 +107,18 @@ class RenderComponentController
         $params['typeId'] = $typeId;
 
         if(class_exists($appClassName)) {
-            $view = $appClassName::getTemplateName();
-            $params = $this->container->get('component.'.strtolower($componentSlug))->getParameters($params);
+            $comp = $this->container->get('component.'.strtolower($componentSlug));
+            $view = $comp->getTemplateName();
+            $params = $comp->getParameters($params);
             if($params instanceof Response) {
                 return $params;
             }
             return $this->renderView('@Components/'.$view, $params);
 
         } elseif(class_exists($builderClassName)) {
-            $view = $builderClassName::getTemplateName();
-            $params = $this->container->get('component.'.strtolower($componentSlug))->getParameters($params);
+            $comp = $this->container->get('component.'.strtolower($componentSlug));
+            $view = $comp->getTemplateName();
+            $params = $comp->getParameters($params);
             if($params instanceof Response) {
                 return $params;
             }

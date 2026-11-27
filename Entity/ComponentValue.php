@@ -9,49 +9,33 @@ use Gedmo\Mapping\Annotation as Gedmo;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
 use Gedmo\Translatable\Translatable;
 
-/**
- * @ORM\Entity(repositoryClass="Akyos\BuilderBundle\Repository\ComponentValueRepository")
- * @Gedmo\TranslationEntity(class="Akyos\BuilderBundle\Entity\ComponentValueTranslation")
- */
+#[ORM\Entity(repositoryClass: \Akyos\BuilderBundle\Repository\ComponentValueRepository::class)]
+#[Gedmo\TranslationEntity(class: 'Akyos\BuilderBundle\Entity\ComponentValueTranslation')]
 class ComponentValue implements Translatable
 {
     use TimestampableEntity;
 
-    /**
-     * @ORM\Id()
-     * @ORM\GeneratedValue()
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
     private $id;
 
-    /**
-     * @ORM\Column(type="text", nullable=true)
-     * @Gedmo\Translatable
-     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Gedmo\Translatable]
     private $value;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Akyos\BuilderBundle\Entity\Component", inversedBy="componentValues")
-     * @ORM\JoinColumn(nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: \Akyos\BuilderBundle\Entity\Component::class, inversedBy: 'componentValues')]
+    #[ORM\JoinColumn(nullable: false)]
     private $component;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Akyos\BuilderBundle\Entity\ComponentField")
-     * @ORM\JoinColumn(nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: \Akyos\BuilderBundle\Entity\ComponentField::class)]
+    #[ORM\JoinColumn(nullable: false)]
     private $componentField;
 
-    /**
-     * @Gedmo\Locale
-     * Used locale to override Translation listener`s locale
-     * this is not a mapped field of entity metadata, just a simple property
-     */
+    #[Gedmo\Locale]
     private $locale;
 
-    /**
-     * @ORM\OneToMany(targetEntity=ComponentValueTranslation::class, mappedBy="object", cascade={"persist", "remove"})
-     */
+    #[ORM\OneToMany(targetEntity: ComponentValueTranslation::class, mappedBy: 'object', cascade: ['persist', 'remove'])]
     private $translations;
 
     public function __construct()

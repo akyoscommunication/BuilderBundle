@@ -4,15 +4,16 @@ namespace Akyos\BuilderBundle\Command;
 
 use Akyos\BuilderBundle\Entity\ComponentTemplate;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'app:make:componentFixture')]
 class generateFixtureComponent extends Command
 {
 
-    protected static $defaultName = 'app:make:componentFixture';
 
     /** @var EntityManagerInterface */
     private $em;
@@ -32,27 +33,27 @@ class generateFixtureComponent extends Command
         $this->addArgument('id', InputArgument::REQUIRED, 'Id of Component');
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /** @var ComponentTemplate $component */
         $component = $this->em->getRepository(ComponentTemplate::class)->find($input->getArgument('id'));
         $name = $component->getSlug();
 
-        $componentDir = __DIR__ . '/../../../src/Components/';
+        $componentDir = $this->getApplication()->getKernel()->getProjectDir() . '/src/Components/';
         $nameLCFirst = lcfirst(join('', array_map( function($word) { return ucfirst($word); } , explode('_', $name))));
         $nameUCFirst = ucfirst(join('', array_map( function($word) { return ucfirst($word); } , explode('_', $name))));
-        $componentComponentDir = __DIR__ . '/../../../src/Components/'.$nameUCFirst."/";
+        $componentComponentDir = $this->getApplication()->getKernel()->getProjectDir() . '/src/Components/'.$nameUCFirst."/";
 
         $fixtureContent = "<?php
 
-namespace App\Components\\${nameUCFirst};
+namespace App\Components\\{$nameUCFirst};
 
 use Akyos\BuilderBundle\Service\FixturesHelpers;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class ${nameUCFirst}"."Fixtures extends Fixture implements FixtureGroupInterface
+class {$nameUCFirst}"."Fixtures extends Fixture implements FixtureGroupInterface
 {
     private \$fixturesHelpers;
 

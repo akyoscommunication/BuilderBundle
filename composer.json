@@ -3,7 +3,8 @@
   "description": "AkyosCMS for Symfony - Builder",
   "type": "symfony-bundle",
   "require": {
-    "php": "^7.2"
+    "php": ">=8.2",
+    "symfony/framework-bundle": "^7.4"
   },
   "require-dev": {
   },

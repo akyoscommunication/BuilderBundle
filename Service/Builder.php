@@ -16,7 +16,7 @@ use Doctrine\ORM\QueryBuilder;
 use Gedmo\Translatable\Entity\Translation;
 use Gedmo\Translatable\Query\TreeWalker\TranslationWalker;
 use Gedmo\Translatable\TranslatableListener;
-use Psr\Container\ContainerInterface;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -34,17 +34,20 @@ class Builder
     private $em;
     /** @var Environment */
     private $environment;
-    /** @var ContainerInterface */
-    private $container;
+    /** @var FormFactoryInterface */
+    private $formFactory;
+    /** @var RequestStack */
+    private $requestStack;
 
-    public function __construct(UrlGeneratorInterface $router, BuilderController $builderController, RequestStack $requestStack, EntityManagerInterface $em, Environment $environment, ContainerInterface $container)
+    public function __construct(UrlGeneratorInterface $router, BuilderController $builderController, RequestStack $requestStack, EntityManagerInterface $em, Environment $environment, FormFactoryInterface $formFactory)
     {
         $this->router = $router;
         $this->builderController = $builderController;
         $this->request = $requestStack->getCurrentRequest();
         $this->em = $em;
         $this->environment = $environment;
-        $this->container = $container;
+        $this->formFactory = $formFactory;
+        $this->requestStack = $requestStack;
     }
 
     public function getTab()
@@ -71,7 +74,7 @@ class Builder
                 'typeId' => $objectId,
             ]);
 
-        foreach ($this->em->getEventManager()->getListeners() as $event => $listeners) {
+        foreach ($this->em->getEventManager()->getAllListeners() as $event => $listeners) {
             foreach ($listeners as $hash => $listener) {
                 if ($listener instanceof TranslatableListener) {
                     $qbc
@@ -87,7 +90,7 @@ class Builder
 
         $components = $this->em->getRepository(ComponentTemplate::class)->findAll();
 
-        $choiceBuilderTemplateForm = $this->container->get('form.factory')->create(ChoiceBuilderTemplateType::class, NULL, []);
+        $choiceBuilderTemplateForm = $this->formFactory->create(ChoiceBuilderTemplateType::class, NULL, []);
         $choiceBuilderTemplateForm->handleRequest($this->request);
         if ($choiceBuilderTemplateForm->isSubmitted() && $choiceBuilderTemplateForm->isValid()) {
             /** @var BuilderTemplate $template */
@@ -97,7 +100,7 @@ class Builder
             return new RedirectResponse($this->request->getUri(), 302);
         }
 
-        $makeBuilderTemplateForm = $this->container->get('form.factory')->create(MakeTemplateType::class, NULL, []);
+        $makeBuilderTemplateForm = $this->formFactory->create(MakeTemplateType::class, NULL, []);
         $makeBuilderTemplateForm->handleRequest($this->request);
         if ($makeBuilderTemplateForm->isSubmitted() && $makeBuilderTemplateForm->isValid()) {
             /** @var BuilderTemplate $template */
@@ -127,7 +130,7 @@ class Builder
             $dateTimeProd = $componentsProd[0]->getUpdatedAt();
             foreach ($componentsTemp as $temp) {
                 if ($temp->getUpdatedAt() > $dateTimeProd) {
-                    $this->container->get('session')->getFlashBag()->add("warning", "L'élément n'est pas à jour en production.");
+                    $this->requestStack->getSession()->getFlashBag()->add("warning", "L'élément n'est pas à jour en production.");
                     break;
                 }
             }

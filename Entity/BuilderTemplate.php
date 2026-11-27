@@ -4,21 +4,15 @@ namespace Akyos\BuilderBundle\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ORM\Entity(repositoryClass="Akyos\BuilderBundle\Repository\BuilderTemplateRepository")
- */
+#[ORM\Entity(repositoryClass: \Akyos\BuilderBundle\Repository\BuilderTemplateRepository::class)]
 class BuilderTemplate
 {
-    /**
-     * @ORM\Id()
-     * @ORM\GeneratedValue()
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
     private $id;
 
-    /**
-     * @ORM\Column(type="string", length=255)
-     */
+    #[ORM\Column(type: 'string', length: 255)]
     private $title;
 
     public function getId(): ?int
@@ -38,7 +32,7 @@ class BuilderTemplate
         return $this;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->title;
     }

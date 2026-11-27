@@ -2,15 +2,16 @@
 
 namespace Akyos\BuilderBundle\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'app:make:component')]
 class createComponent extends Command
 {
 
-    protected static $defaultName = 'app:make:component';
 
     public function __construct()
     {
@@ -25,13 +26,13 @@ class createComponent extends Command
         $this->addArgument('name', InputArgument::REQUIRED, 'Name of Component');
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $componentDir = __DIR__ . '/../../../src/Components/';
-        $servicesDir = __DIR__ . '/../../../config/';
+        $componentDir = $this->getApplication()->getKernel()->getProjectDir() . '/src/Components/';
+        $servicesDir = $this->getApplication()->getKernel()->getProjectDir() . '/config/';
         $nameLCFirst = lcfirst(join('', array_map( function($word) { return ucfirst($word); } , explode('_', $input->getArgument('name')))));
         $nameUCFirst = ucfirst(join('', array_map( function($word) { return ucfirst($word); } , explode('_', $input->getArgument('name')))));
-        $componentComponentDir = __DIR__ . '/../../../src/Components/'.$nameUCFirst."/";
+        $componentComponentDir = $this->getApplication()->getKernel()->getProjectDir() . '/src/Components/'.$nameUCFirst."/";
 
 
         $controller_content = "<?php
